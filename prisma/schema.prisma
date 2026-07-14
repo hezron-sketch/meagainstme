@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Category {
+  ELECTRONICS
+  CLOTHING
+}
+
+enum OrderStatus {
+  PENDING
+  FULFILLED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  MPESA
+  CARD
+  COD
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+}
+
+// Variant options are stored as JSON, e.g. { "sizes": ["S","M","L"], "colors": ["Black","White"] }
+model Product {
+  id                 String   @id @default(cuid())
+  name               String
+  slug               String   @unique
+  description        String
+  price              Int // whole KES, no subdivision — M-Pesa amounts are always whole shillings
+  compareAtPrice     Int?
+  costPrice          Int? // whole KES, what you pay the supplier — for margin tracking in admin only
+  images             String[]
+  category           Category
+  variants           Json?
+  stock              Int      @default(0)
+  popularity         Int      @default(0)
+  supplierName       String
+  supplierExternalId String
+  createdAt          DateTime @default(now())
+
+  @@index([category])
+}
+
+// lineItems is a point-in-time snapshot of the cart, not a relation, so historical
+// orders stay correct even if a product's price or name changes later.
+model Order {
+  id                     String        @id @default(cuid())
+  customerEmail          String
+  customerName           String
+  customerPhone          String // 2547XXXXXXXX — required for the M-Pesa STK push
+  shippingAddress        Json
+  lineItems              Json
+  total                  Int // whole KES
+  status                 OrderStatus   @default(PENDING)
+  paymentMethod          PaymentMethod @default(MPESA)
+  paymentStatus          PaymentStatus @default(PENDING)
+  mpesaCheckoutRequestId String? // set when the STK push is initiated, used to match the callback
+  mpesaReceiptNumber     String? // set once Safaricom confirms payment
+  createdAt              DateTime      @default(now())
+}

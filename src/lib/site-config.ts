@@ -1,0 +1,5 @@
+// Edit these directly — no env var needed for delivery copy since it's just text,
+// not a secret. WhatsApp number is opt-in via env since it's account-specific.
+export const DELIVERY_ESTIMATE = "Nairobi: 1–2 business days. Rest of Kenya: 2–5 business days.";
+
+export const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "";
