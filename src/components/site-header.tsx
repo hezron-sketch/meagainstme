@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ShoppingBag } from "lucide-react";
+import { ShoppingBag, User } from "lucide-react";
 
 import { useCart } from "@/components/cart-provider";
 import { Button } from "@/components/ui/button";
@@ -27,20 +27,27 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <Button
-          variant="ghost"
-          size="icon"
-          className="relative"
-          onClick={open}
-          aria-label={`Open cart, ${itemCount} item${itemCount === 1 ? "" : "s"}`}
-        >
-          <ShoppingBag className="h-5 w-5" />
-          {itemCount > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
-              {itemCount}
-            </span>
-          )}
-        </Button>
+        <div className="flex items-center">
+          <Link href="/account" aria-label="Account">
+            <Button variant="ghost" size="icon">
+              <User className="h-5 w-5" />
+            </Button>
+          </Link>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="relative"
+            onClick={open}
+            aria-label={`Open cart, ${itemCount} item${itemCount === 1 ? "" : "s"}`}
+          >
+            <ShoppingBag className="h-5 w-5" />
+            {itemCount > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
+                {itemCount}
+              </span>
+            )}
+          </Button>
+        </div>
       </div>
     </header>
   );

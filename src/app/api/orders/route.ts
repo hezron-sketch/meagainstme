@@ -3,6 +3,7 @@ import type { Prisma, PaymentMethod } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import { readCart, clearCart } from "@/lib/cart";
+import { VAT_RATE } from "@/lib/site-config";
 
 interface ShippingAddress {
   line1: string;
@@ -59,7 +60,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Cart items are no longer available" }, { status: 400 });
   }
 
-  const total = lineItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const subtotal = lineItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const vatAmount = Math.round(subtotal * VAT_RATE);
+  const total = subtotal + vatAmount;
 
   const order = await prisma.order.create({
     data: {
@@ -69,6 +72,7 @@ export async function POST(request: Request) {
       shippingAddress: shippingAddress as unknown as Prisma.InputJsonValue,
       lineItems: lineItems as unknown as Prisma.InputJsonValue,
       total,
+      vatAmount,
       paymentMethod,
     },
   });

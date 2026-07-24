@@ -47,9 +47,19 @@ export default async function CheckoutSuccessPage({
             ))}
           </ul>
           <Separator className="my-4" />
-          <div className="flex justify-between font-semibold">
-            <span>Total</span>
-            <span>{formatPrice(order.total)}</span>
+          <div className="space-y-1.5 text-sm">
+            <div className="flex justify-between text-muted-foreground">
+              <span>Subtotal</span>
+              <span>{formatPrice(order.total - order.vatAmount)}</span>
+            </div>
+            <div className="flex justify-between text-muted-foreground">
+              <span>VAT (16%)</span>
+              <span>{formatPrice(order.vatAmount)}</span>
+            </div>
+            <div className="flex justify-between font-semibold text-foreground">
+              <span>Total</span>
+              <span>{formatPrice(order.total)}</span>
+            </div>
           </div>
           {order.mpesaReceiptNumber && (
             <p className="mt-4 text-xs text-muted-foreground">

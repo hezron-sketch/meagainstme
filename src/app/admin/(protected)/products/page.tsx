@@ -12,9 +12,14 @@ export default async function AdminProductsPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="font-heading text-2xl font-bold">Products</h1>
-        <Link href="/admin/products/new">
-          <Button>New product</Button>
-        </Link>
+        <div className="flex gap-2">
+          <Link href="/admin/products/import">
+            <Button variant="outline">Import CSV</Button>
+          </Link>
+          <Link href="/admin/products/new">
+            <Button>New product</Button>
+          </Link>
+        </div>
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-border">
@@ -22,7 +27,7 @@ export default async function AdminProductsPage() {
           <thead className="bg-muted text-left text-muted-foreground">
             <tr>
               <th className="px-4 py-3 font-medium">Name</th>
-              <th className="px-4 py-3 font-medium">Category</th>
+              <th className="px-4 py-3 font-medium">Subcategory</th>
               <th className="px-4 py-3 font-medium">Price</th>
               <th className="px-4 py-3 font-medium">Margin</th>
               <th className="px-4 py-3 font-medium">Stock</th>
@@ -36,7 +41,7 @@ export default async function AdminProductsPage() {
               return (
               <tr key={product.id}>
                 <td className="px-4 py-3 font-medium">{product.name}</td>
-                <td className="px-4 py-3 text-muted-foreground">{product.category}</td>
+                <td className="px-4 py-3 text-muted-foreground">{product.subcategory}</td>
                 <td className="px-4 py-3">{formatPrice(product.price)}</td>
                 <td className="px-4 py-3 text-muted-foreground">
                   {margin !== null ? `${formatPrice(margin)} (${marginPct}%)` : "—"}

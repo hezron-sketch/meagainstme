@@ -2,6 +2,7 @@ import type { Product } from "@prisma/client";
 
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { SUBCATEGORIES } from "@/lib/subcategory";
 
 interface ProductFormProps {
   action: (formData: FormData) => void;
@@ -60,6 +61,24 @@ export function ProductForm({ action, product }: ProductFormProps) {
       />
 
       <input type="hidden" name="category" value="ELECTRONICS" />
+
+      <div className="space-y-1.5">
+        <label htmlFor="subcategory" className="text-sm font-medium">
+          Subcategory
+        </label>
+        <select
+          id="subcategory"
+          name="subcategory"
+          defaultValue={product?.subcategory ?? "OTHER"}
+          className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {SUBCATEGORIES.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </div>
 
       <Input
         name="images"

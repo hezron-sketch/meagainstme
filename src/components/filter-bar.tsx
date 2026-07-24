@@ -4,6 +4,8 @@ import * as React from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { Search } from "lucide-react";
 
+import { SUBCATEGORIES } from "@/lib/subcategory";
+
 const SORTS = [
   { value: "newest", label: "Newest" },
   { value: "price-asc", label: "Price: Low to High" },
@@ -17,6 +19,7 @@ export function FilterBar() {
   const searchParams = useSearchParams();
 
   const sort = searchParams.get("sort") ?? "newest";
+  const subcategory = searchParams.get("subcategory");
   const [search, setSearch] = React.useState(searchParams.get("search") ?? "");
 
   function updateParams(next: Record<string, string | null>) {
@@ -38,8 +41,38 @@ export function FilterBar() {
   }, [search]);
 
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-end">
-      <div className="flex items-center gap-3">
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
+        <button
+          type="button"
+          onClick={() => updateParams({ subcategory: null })}
+          aria-pressed={!subcategory}
+          className={`h-9 shrink-0 rounded-full border px-3.5 text-sm font-medium transition-colors ${
+            !subcategory
+              ? "border-primary bg-primary text-primary-foreground"
+              : "border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground"
+          }`}
+        >
+          All
+        </button>
+        {SUBCATEGORIES.filter((option) => option.value !== "OTHER").map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            onClick={() => updateParams({ subcategory: subcategory === option.value ? null : option.value })}
+            aria-pressed={subcategory === option.value}
+            className={`h-9 shrink-0 rounded-full border px-3.5 text-sm font-medium transition-colors ${
+              subcategory === option.value
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground"
+            }`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="flex shrink-0 items-center gap-3">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
