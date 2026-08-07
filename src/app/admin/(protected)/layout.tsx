@@ -18,14 +18,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <span className="font-heading text-sm text-muted-foreground">Admin</span>
           </Link>
           <nav className="flex gap-4 text-sm text-muted-foreground">
-            <Link href="/admin/orders" className="hover:text-foreground">
-              Orders
+            <Link href="/admin/listings" className="hover:text-foreground">
+              Listings
             </Link>
-            <Link href="/admin/products" className="hover:text-foreground">
-              Products
-            </Link>
-            <Link href="/admin/settings" className="hover:text-foreground">
-              Settings
+            <Link href="/admin/bookings" className="hover:text-foreground">
+              Bookings
             </Link>
           </nav>
         </div>

@@ -1,9 +1,12 @@
-// Edit these directly — no env var needed for delivery copy since it's just text,
-// not a secret. WhatsApp number is opt-in via env since it's account-specific.
-export const DELIVERY_ESTIMATE = "Nairobi: 1–2 business days. Rest of Kenya: 2–5 business days.";
-
+// Edit these directly — no env var needed since it's just text, not a secret.
+// WhatsApp number is opt-in via env since it's account-specific.
 export const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "";
 
-// Kenya standard VAT rate. Added on top of catalog prices at checkout — only
-// charge this if you're actually VAT-registered with KRA.
-export const VAT_RATE = 0.16;
+// Fixed fee (whole KES) charged via M-Pesa to book a viewing. Not
+// admin-configurable — add a settings toggle only if this actually needs to vary.
+export const VIEWING_FEE_KES = 200;
+
+// Fixed fee (whole KES) a landlord pays via M-Pesa to feature their own listing
+// for FEATURE_DURATION_DAYS. This is the platform's revenue mechanism.
+export const FEATURE_FEE_KES = 500;
+export const FEATURE_DURATION_DAYS = 7;

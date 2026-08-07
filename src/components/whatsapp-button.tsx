@@ -5,7 +5,7 @@ import { WHATSAPP_NUMBER } from "@/lib/site-config";
 export function WhatsAppButton() {
   if (!WHATSAPP_NUMBER) return null;
 
-  const href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Hi Lolim, I have a question about an order.")}`;
+  const href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Hi Lolim, I have a question.")}`;
 
   return (
     <a

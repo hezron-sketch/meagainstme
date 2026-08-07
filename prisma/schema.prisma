@@ -7,30 +7,23 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum Category {
-  ELECTRONICS
-  CLOTHING
+enum PropertyType {
+  BEDSITTER
+  SINGLE_ROOM
+  STUDIO
+  ONE_BEDROOM
+  TWO_BEDROOM
+  THREE_BEDROOM
+  FOUR_PLUS_BEDROOM
+  BUNGALOW
+  MAISONETTE
+  TOWNHOUSE
 }
 
-enum Subcategory {
-  LAPTOPS
-  AUDIO
-  WEARABLES
-  PROJECTORS
-  ACCESSORIES
-  OTHER
-}
-
-enum OrderStatus {
+enum ListingStatus {
   PENDING
-  FULFILLED
-  CANCELLED
-}
-
-enum PaymentMethod {
-  MPESA
-  CARD
-  COD
+  APPROVED
+  REJECTED
 }
 
 enum PaymentStatus {
@@ -39,33 +32,64 @@ enum PaymentStatus {
   FAILED
 }
 
-// Variant options are stored as JSON, e.g. { "sizes": ["S","M","L"], "colors": ["Black","White"] }
-model Product {
-  id                 String   @id @default(cuid())
-  name               String
-  slug               String   @unique
-  description        String
-  price              Int // whole KES, no subdivision — M-Pesa amounts are always whole shillings
-  compareAtPrice     Int?
-  costPrice          Int? // whole KES, what you pay the supplier — for margin tracking in admin only
-  images             String[]
-  category           Category
-  subcategory        Subcategory @default(OTHER)
-  variants           Json?
-  stock              Int      @default(0)
-  popularity         Int      @default(0)
-  supplierName       String
-  supplierExternalId String
-  createdAt          DateTime @default(now())
+// A house/apartment posted by a landlord. Stays hidden from /listings until an
+// admin flips status to APPROVED — reduces scam/fake listings on the site.
+model Listing {
+  id              String        @id @default(cuid())
+  title           String
+  description     String
+  propertyType    PropertyType
+  bedrooms        Int
+  bathrooms       Int
+  rentPerMonth    Int // whole KES — M-Pesa amounts are always whole shillings
+  depositAmount   Int?
+  area            String // curated Nairobi neighborhood — see lib/nairobi.ts, used for filtering
+  address         String? // free-text estate/road detail, display only, not filterable
+  amenities       String[]
+  images          String[] // Vercel Blob URLs
+  landlordId      String
+  landlord        User          @relation(fields: [landlordId], references: [id], onDelete: Cascade)
+  landlordPhone   String // 2547XXXXXXXX — shown as a WhatsApp click-to-chat link
+  status          ListingStatus @default(PENDING)
+  rejectionReason String?
+  featuredUntil   DateTime? // set on paid FeaturePayment; listing is "featured" while this is in the future
+  createdAt       DateTime      @default(now())
 
-  @@index([category])
-  @@index([subcategory])
+  bookings        ViewingBooking[]
+  featurePayments FeaturePayment[]
+
+  @@index([status])
+  @@index([area])
 }
 
-// Singleton row (fixed id) for site-wide toggles the admin can flip at runtime.
-model SiteSettings {
-  id             String  @id @default("singleton")
-  shopComingSoon Boolean @default(false)
+// A tenant paying a fixed viewing/booking fee via M-Pesa to arrange a viewing.
+model ViewingBooking {
+  id        String   @id @default(cuid())
+  listingId String
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  tenantName  String
+  tenantPhone String // 2547XXXXXXXX — required for the M-Pesa STK push
+
+  amount                 Int // whole KES — fixed viewing fee, see VIEWING_FEE_KES
+  status                 PaymentStatus @default(PENDING)
+  mpesaCheckoutRequestId String? // set when the STK push is initiated, used to match the callback
+  mpesaReceiptNumber     String? // set once Safaricom confirms payment
+  createdAt              DateTime      @default(now())
+}
+
+// A landlord paying a fixed fee via M-Pesa to feature their own (already-approved)
+// listing — bumps it to the top of /listings for FEATURE_DURATION_DAYS.
+model FeaturePayment {
+  id        String  @id @default(cuid())
+  listingId String
+  listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  amount                 Int // whole KES — fixed fee, see FEATURE_FEE_KES
+  status                 PaymentStatus @default(PENDING)
+  mpesaCheckoutRequestId String?
+  mpesaReceiptNumber     String?
+  createdAt              DateTime      @default(now())
 }
 
 // Standard Auth.js (NextAuth v5) Prisma adapter shape — required as-is by @auth/prisma-adapter.
@@ -77,6 +101,7 @@ model User {
   image         String?
   accounts      Account[]
   sessions      Session[]
+  listings      Listing[]
   createdAt     DateTime  @default(now())
 }
 
@@ -112,23 +137,4 @@ model VerificationToken {
   expires    DateTime
 
   @@unique([identifier, token])
-}
-
-// lineItems is a point-in-time snapshot of the cart, not a relation, so historical
-// orders stay correct even if a product's price or name changes later.
-model Order {
-  id                     String        @id @default(cuid())
-  customerEmail          String
-  customerName           String
-  customerPhone          String // 2547XXXXXXXX — required for the M-Pesa STK push
-  shippingAddress        Json
-  lineItems              Json
-  total                  Int // whole KES — final amount charged, VAT-inclusive
-  vatAmount              Int           @default(0) // whole KES — the portion of total that is VAT
-  status                 OrderStatus   @default(PENDING)
-  paymentMethod          PaymentMethod @default(MPESA)
-  paymentStatus          PaymentStatus @default(PENDING)
-  mpesaCheckoutRequestId String? // set when the STK push is initiated, used to match the callback
-  mpesaReceiptNumber     String? // set once Safaricom confirms payment
-  createdAt              DateTime      @default(now())
 }

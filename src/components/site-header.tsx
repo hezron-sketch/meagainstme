@@ -1,17 +1,12 @@
-"use client";
-
 import Link from "next/link";
-import { ShoppingBag, User } from "lucide-react";
+import { User } from "lucide-react";
 
-import { useCart } from "@/components/cart-provider";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/logo";
 
-const NAV_LINKS = [{ href: "/shop", label: "Shop" }];
+const NAV_LINKS = [{ href: "/listings", label: "Listings" }];
 
 export function SiteHeader() {
-  const { itemCount, open } = useCart();
-
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
@@ -27,26 +22,15 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="flex items-center">
+        <div className="flex items-center gap-2">
+          <Link href="/listings/new">
+            <Button size="sm">Post a listing</Button>
+          </Link>
           <Link href="/account" aria-label="Account">
             <Button variant="ghost" size="icon">
               <User className="h-5 w-5" />
             </Button>
           </Link>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="relative"
-            onClick={open}
-            aria-label={`Open cart, ${itemCount} item${itemCount === 1 ? "" : "s"}`}
-          >
-            <ShoppingBag className="h-5 w-5" />
-            {itemCount > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
-                {itemCount}
-              </span>
-            )}
-          </Button>
         </div>
       </div>
     </header>

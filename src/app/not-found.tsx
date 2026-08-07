@@ -19,9 +19,9 @@ export default function NotFound() {
           The page you're looking for doesn't exist or may have moved.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href="/shop">
+          <Link href="/listings">
             <Button size="lg">
-              Shop all products <ArrowRight className="h-4 w-4" />
+              Browse listings <ArrowRight className="h-4 w-4" />
             </Button>
           </Link>
           <Link href="/">

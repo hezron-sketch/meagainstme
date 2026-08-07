@@ -9,16 +9,14 @@ export function SiteFooter() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <Logo className="text-base text-foreground" />
-            <p className="mt-1 max-w-sm">
-              Localhost Limited — electronics, sourced and shipped without the markup.
-            </p>
+            <p className="mt-1 max-w-sm">Localhost Limited — helping Nairobi tenants find a home, fast.</p>
           </div>
           <div className="flex gap-6">
-            <Link href="/shop" className="hover:text-foreground">
-              Shop
+            <Link href="/listings" className="hover:text-foreground">
+              Browse listings
             </Link>
-            <Link href="/returns" className="hover:text-foreground">
-              Returns & Warranty
+            <Link href="/listings/new" className="hover:text-foreground">
+              Post a listing
             </Link>
           </div>
         </div>

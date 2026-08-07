@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GrainyBlob } from "@/components/grainy-blob";
 import { CornerBrackets } from "@/components/corner-brackets";
+import { HomeSearch } from "@/components/home-search";
 
 export default function HomePage() {
   return (
@@ -13,18 +14,28 @@ export default function HomePage() {
         <CornerBrackets />
         <p className="text-sm font-medium text-primary">Localhost Limited</p>
         <h1 className="mt-3 font-heading text-4xl font-bold tracking-tight sm:text-6xl">
-          Everyday tech,
+          Find your next home
           <br />
-          without the markup.
+          in Nairobi.
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
-          Lolim sources electronics directly from vetted suppliers and ships them straight to you
-          — no showroom, no middleman, no fuss.
+          Browse verified rental listings across Nairobi, chat with landlords directly on WhatsApp, and book a
+          viewing in minutes.
         </p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href="/shop">
+
+        <div className="mx-auto mt-8 max-w-xl">
+          <HomeSearch />
+        </div>
+
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Link href="/listings">
             <Button size="lg">
-              Shop all products <ArrowRight className="h-4 w-4" />
+              Browse listings <ArrowRight className="h-4 w-4" />
+            </Button>
+          </Link>
+          <Link href="/listings/new">
+            <Button size="lg" variant="outline">
+              Post your house
             </Button>
           </Link>
         </div>
