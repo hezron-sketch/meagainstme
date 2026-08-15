@@ -2,14 +2,15 @@
 
 import * as React from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { Search } from "lucide-react";
 
-import { PROPERTY_TYPES } from "@/lib/property-type";
-import { NAIROBI_AREAS } from "@/lib/nairobi";
+import { SUBCATEGORIES } from "@/lib/subcategory";
 
 const SORTS = [
   { value: "newest", label: "Newest" },
-  { value: "price-asc", label: "Rent: Low to High" },
-  { value: "price-desc", label: "Rent: High to Low" },
+  { value: "price-asc", label: "Price: Low to High" },
+  { value: "price-desc", label: "Price: High to Low" },
+  { value: "popularity", label: "Most Popular" },
 ];
 
 export function FilterBar() {
@@ -18,10 +19,8 @@ export function FilterBar() {
   const searchParams = useSearchParams();
 
   const sort = searchParams.get("sort") ?? "newest";
-  const propertyType = searchParams.get("propertyType");
-  const area = searchParams.get("area") ?? "";
-  const [minRent, setMinRent] = React.useState(searchParams.get("minRent") ?? "");
-  const [maxRent, setMaxRent] = React.useState(searchParams.get("maxRent") ?? "");
+  const subcategory = searchParams.get("subcategory");
+  const [search, setSearch] = React.useState(searchParams.get("search") ?? "");
 
   function updateParams(next: Record<string, string | null>) {
     const params = new URLSearchParams(searchParams.toString());
@@ -32,42 +31,38 @@ export function FilterBar() {
     router.push(`${pathname}?${params.toString()}`);
   }
 
-  // Debounce rent inputs so we don't push a route change on every keystroke.
+  // Debounce search so we don't push a route change on every keystroke.
   React.useEffect(() => {
-    const currentMin = searchParams.get("minRent") ?? "";
-    const currentMax = searchParams.get("maxRent") ?? "";
-    if (minRent === currentMin && maxRent === currentMax) return;
-    const timeout = setTimeout(
-      () => updateParams({ minRent: minRent || null, maxRent: maxRent || null }),
-      350,
-    );
+    const current = searchParams.get("search") ?? "";
+    if (search === current) return;
+    const timeout = setTimeout(() => updateParams({ search: search || null }), 350);
     return () => clearTimeout(timeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [minRent, maxRent]);
+  }, [search]);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
         <button
           type="button"
-          onClick={() => updateParams({ propertyType: null })}
-          aria-pressed={!propertyType}
+          onClick={() => updateParams({ subcategory: null })}
+          aria-pressed={!subcategory}
           className={`h-9 shrink-0 rounded-full border px-3.5 text-sm font-medium transition-colors ${
-            !propertyType
+            !subcategory
               ? "border-primary bg-primary text-primary-foreground"
               : "border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground"
           }`}
         >
           All
         </button>
-        {PROPERTY_TYPES.map((option) => (
+        {SUBCATEGORIES.filter((option) => option.value !== "OTHER").map((option) => (
           <button
             key={option.value}
             type="button"
-            onClick={() => updateParams({ propertyType: propertyType === option.value ? null : option.value })}
-            aria-pressed={propertyType === option.value}
+            onClick={() => updateParams({ subcategory: subcategory === option.value ? null : option.value })}
+            aria-pressed={subcategory === option.value}
             className={`h-9 shrink-0 rounded-full border px-3.5 text-sm font-medium transition-colors ${
-              propertyType === option.value
+              subcategory === option.value
                 ? "border-primary bg-primary text-primary-foreground"
                 : "border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground"
             }`}
@@ -77,44 +72,23 @@ export function FilterBar() {
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <select
-          value={area}
-          onChange={(event) => updateParams({ area: event.target.value || null })}
-          aria-label="Filter by area"
-          className="h-10 cursor-pointer rounded-lg border border-border bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <option value="">All areas</option>
-          {NAIROBI_AREAS.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </select>
-
-        <input
-          type="number"
-          min="0"
-          value={minRent}
-          onChange={(event) => setMinRent(event.target.value)}
-          placeholder="Min rent"
-          aria-label="Minimum rent"
-          className="h-10 w-28 rounded-lg border border-border bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        />
-        <input
-          type="number"
-          min="0"
-          value={maxRent}
-          onChange={(event) => setMaxRent(event.target.value)}
-          placeholder="Max rent"
-          aria-label="Maximum rent"
-          className="h-10 w-28 rounded-lg border border-border bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        />
+      <div className="flex shrink-0 items-center gap-3">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search products…"
+            aria-label="Search products"
+            className="h-10 w-full rounded-lg border border-border bg-background py-2 pl-9 pr-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-56"
+          />
+        </div>
 
         <select
           value={sort}
           onChange={(event) => updateParams({ sort: event.target.value })}
-          aria-label="Sort listings"
+          aria-label="Sort products"
           className="h-10 cursor-pointer rounded-lg border border-border bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {SORTS.map((option) => (

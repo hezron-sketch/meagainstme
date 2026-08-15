@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
-import { FEATURE_DURATION_DAYS } from "@/lib/site-config";
 
 interface CallbackItem {
   Name: string;
@@ -16,41 +15,22 @@ export async function POST(request: Request) {
   const stkCallback = body?.Body?.stkCallback;
   const ack = NextResponse.json({ ResultCode: 0, ResultDesc: "Accepted" });
 
-  const checkoutRequestId = stkCallback?.CheckoutRequestID;
-  if (!checkoutRequestId) return ack;
+  if (!stkCallback?.CheckoutRequestID) return ack;
 
-  const items: CallbackItem[] = stkCallback.CallbackMetadata?.Item ?? [];
-  const receipt = items.find((item) => item.Name === "MpesaReceiptNumber")?.Value;
-  const paid = stkCallback.ResultCode === 0;
-
-  const booking = await prisma.viewingBooking.findFirst({ where: { mpesaCheckoutRequestId: checkoutRequestId } });
-  if (booking) {
-    await prisma.viewingBooking.update({
-      where: { id: booking.id },
-      data: paid
-        ? { status: "PAID", mpesaReceiptNumber: receipt ? String(receipt) : null }
-        : { status: "FAILED" },
-    });
-    return ack;
-  }
-
-  const featurePayment = await prisma.featurePayment.findFirst({
-    where: { mpesaCheckoutRequestId: checkoutRequestId },
+  const order = await prisma.order.findFirst({
+    where: { mpesaCheckoutRequestId: stkCallback.CheckoutRequestID },
   });
-  if (featurePayment) {
-    await prisma.featurePayment.update({
-      where: { id: featurePayment.id },
-      data: paid
-        ? { status: "PAID", mpesaReceiptNumber: receipt ? String(receipt) : null }
-        : { status: "FAILED" },
+  if (!order) return ack;
+
+  if (stkCallback.ResultCode === 0) {
+    const items: CallbackItem[] = stkCallback.CallbackMetadata?.Item ?? [];
+    const receipt = items.find((item) => item.Name === "MpesaReceiptNumber")?.Value;
+    await prisma.order.update({
+      where: { id: order.id },
+      data: { paymentStatus: "PAID", mpesaReceiptNumber: receipt ? String(receipt) : null },
     });
-    if (paid) {
-      const featuredUntil = new Date(Date.now() + FEATURE_DURATION_DAYS * 24 * 60 * 60 * 1000);
-      await prisma.listing.update({
-        where: { id: featurePayment.listingId },
-        data: { featuredUntil },
-      });
-    }
+  } else {
+    await prisma.order.update({ where: { id: order.id }, data: { paymentStatus: "FAILED" } });
   }
 
   return ack;

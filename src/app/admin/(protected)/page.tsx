@@ -2,20 +2,18 @@ import { prisma } from "@/lib/prisma";
 import { formatPrice } from "@/lib/format";
 
 export default async function AdminDashboardPage() {
-  const [listingCount, pendingCount, bookingRevenue, featureRevenue] = await Promise.all([
-    prisma.listing.count(),
-    prisma.listing.count({ where: { status: "PENDING" } }),
-    prisma.viewingBooking.aggregate({ where: { status: "PAID" }, _sum: { amount: true } }),
-    prisma.featurePayment.aggregate({ where: { status: "PAID" }, _sum: { amount: true } }),
+  const [orderCount, pendingCount, productCount, revenue] = await Promise.all([
+    prisma.order.count(),
+    prisma.order.count({ where: { status: "PENDING" } }),
+    prisma.product.count(),
+    prisma.order.aggregate({ _sum: { total: true } }),
   ]);
 
-  const totalRevenue = (bookingRevenue._sum.amount ?? 0) + (featureRevenue._sum.amount ?? 0);
-
   const stats = [
-    { label: "Listings", value: String(listingCount) },
-    { label: "Pending review", value: String(pendingCount) },
-    { label: "Feature revenue", value: formatPrice(featureRevenue._sum.amount ?? 0) },
-    { label: "Total revenue", value: formatPrice(totalRevenue) },
+    { label: "Orders", value: String(orderCount) },
+    { label: "Pending", value: String(pendingCount) },
+    { label: "Products", value: String(productCount) },
+    { label: "Revenue", value: formatPrice(revenue._sum.total ?? 0) },
   ];
 
   return (

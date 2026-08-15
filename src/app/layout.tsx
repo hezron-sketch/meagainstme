@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { DM_Sans, Space_Grotesk } from "next/font/google";
 
+import { CartProvider } from "@/components/cart-provider";
+import { CartDrawer } from "@/components/cart-drawer";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { WhatsAppButton } from "@/components/whatsapp-button";
@@ -20,18 +22,21 @@ const heading = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "Lolim — Nairobi House Hunting",
-  description: "Find your next home in Nairobi. Landlords post listings, tenants browse and book viewings.",
+  title: "Lolim — Electronics",
+  description: "Lolim is a dropshipping storefront for electronics that ships fast and looks good doing it.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${body.variable} ${heading.variable}`}>
       <body className="min-h-dvh font-sans antialiased flex flex-col">
-        <SiteHeader />
-        <main className="flex-1">{children}</main>
-        <SiteFooter />
-        <WhatsAppButton />
+        <CartProvider>
+          <SiteHeader />
+          <main className="flex-1">{children}</main>
+          <SiteFooter />
+          <CartDrawer />
+          <WhatsAppButton />
+        </CartProvider>
       </body>
     </html>
   );
