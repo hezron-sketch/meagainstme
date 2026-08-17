@@ -60,7 +60,21 @@ export function ProductForm({ action, product }: ProductFormProps) {
         defaultValue={product?.costPrice ?? undefined}
       />
 
-      <input type="hidden" name="category" value="ELECTRONICS" />
+      <div className="space-y-1.5">
+        <label htmlFor="category" className="text-sm font-medium">
+          Category
+        </label>
+        <select
+          id="category"
+          name="category"
+          defaultValue={product?.category ?? "ELECTRONICS"}
+          className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <option value="ELECTRONICS">Electronics</option>
+          <option value="BEAUTY">Beauty</option>
+          <option value="CLOTHING">Clothing</option>
+        </select>
+      </div>
 
       <div className="space-y-1.5">
         <label htmlFor="subcategory" className="text-sm font-medium">

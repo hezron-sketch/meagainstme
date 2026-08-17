@@ -10,6 +10,7 @@ datasource db {
 enum Category {
   ELECTRONICS
   CLOTHING
+  BEAUTY
 }
 
 enum Subcategory {
@@ -18,6 +19,10 @@ enum Subcategory {
   WEARABLES
   PROJECTORS
   ACCESSORIES
+  SKINCARE
+  MAKEUP
+  HAIRCARE
+  FRAGRANCE
   OTHER
 }
 

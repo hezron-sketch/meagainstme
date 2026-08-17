@@ -1,0 +1,8 @@
+-- AlterEnum
+ALTER TYPE "Category" ADD VALUE 'BEAUTY';
+
+-- AlterEnum
+ALTER TYPE "Subcategory" ADD VALUE 'SKINCARE';
+ALTER TYPE "Subcategory" ADD VALUE 'MAKEUP';
+ALTER TYPE "Subcategory" ADD VALUE 'HAIRCARE';
+ALTER TYPE "Subcategory" ADD VALUE 'FRAGRANCE';

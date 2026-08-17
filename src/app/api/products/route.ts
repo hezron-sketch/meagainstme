@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
   const search = searchParams.get("search");
 
   const where: Prisma.ProductWhereInput = {};
-  if (category === "ELECTRONICS" || category === "CLOTHING") {
+  if (category === "ELECTRONICS" || category === "CLOTHING" || category === "BEAUTY") {
     where.category = category;
   }
   if (SUBCATEGORIES.some((s) => s.value === subcategory)) {

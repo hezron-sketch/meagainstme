@@ -1,56 +1,107 @@
-import { PrismaClient, Category, Prisma } from "@prisma/client";
+import { PrismaClient, Category, Subcategory, Prisma } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
-// ponytail: picsum placeholders keyed by seed name so images stay stable across
-// reseeds. Swap for real supplier photography before launch.
-const img = (seed: string) => `https://picsum.photos/seed/lolim-${seed}/900/1100`;
-
+// Sourced from real CJdropshipping listings (via product/list + product/query on the
+// CJ Open API v2, using CJ_API_KEY) rather than stock-photo placeholders — every image
+// below is a genuine CJ product photo, and cjVid is a real variant id so these are
+// actually fulfillable, not just decorative.
 const products = [
   {
-    name: "Aurora Wireless ANC Headphones",
-    slug: "aurora-wireless-anc-headphones",
+    name: "GlowDrip Vitamin C Face Serum",
+    slug: "glowdrip-vitamin-c-face-serum",
     description:
-      "Over-ear wireless headphones with active noise cancellation, 40-hour battery life, and a plush memory-foam fit for all-day listening.",
-    price: 18500,
-    compareAtPrice: 24999,
-    images: [img("headphones-1"), img("headphones-2")],
-    category: Category.ELECTRONICS,
-    variants: { colors: ["Midnight Black", "Arctic White"] },
-    stock: 42,
-    popularity: 87,
-    supplierName: "SoundForge Audio",
-    supplierExternalId: "SF-AUD-2201",
-  },
-  {
-    name: "Pulse Smartwatch Series 3",
-    slug: "pulse-smartwatch-series-3",
-    description:
-      "Aluminum-cased smartwatch with always-on display, heart-rate and sleep tracking, and 6-day battery life.",
-    price: 25000,
-    compareAtPrice: null,
-    images: [img("smartwatch-1"), img("smartwatch-2")],
-    category: Category.ELECTRONICS,
-    variants: { colors: ["Graphite", "Rose Gold", "Sky Blue"] },
-    stock: 30,
-    popularity: 95,
-    supplierName: "Chronotech Wearables",
-    supplierExternalId: "CT-WEAR-1180",
-  },
-  {
-    name: "Beam Portable Projector Mini",
-    slug: "beam-portable-projector-mini",
-    description:
-      "Pocket-sized 1080p projector with built-in battery, autofocus, and Wi-Fi casting for movie nights anywhere.",
-    price: 11500,
-    compareAtPrice: 13900,
-    images: [img("projector-1"), img("projector-2")],
-    category: Category.ELECTRONICS,
+      "5-in-1 facial serum with vitamin C, vitamin E, hyaluronic acid, and collagen — brightens and hydrates with daily use.",
+    price: 1800,
+    compareAtPrice: 2400,
+    images: [
+      "https://cj-product-center.oss-accelerate.aliyuncs.com/supplier/1688/1e90bf60-0a1a-4be8-8cce-0610209d0b0c.jpg",
+      "https://cf.cjdropshipping.com/fd5b46b2-9109-4214-ac1a-6c51a2f4d9d9.jpg",
+    ],
+    category: Category.BEAUTY,
+    subcategory: Subcategory.SKINCARE,
     variants: Prisma.JsonNull,
-    stock: 18,
-    popularity: 61,
-    supplierName: "Nova Optics",
-    supplierExternalId: "NO-PRJ-0093",
+    stock: 60,
+    popularity: 70,
+    supplierName: "CJdropshipping",
+    supplierExternalId: "CJMB3068809",
+    cjVid: "2089260192970350594",
+  },
+  {
+    name: "Velvet Matte Liquid Lipstick Trio",
+    slug: "velvet-matte-liquid-lipstick-trio",
+    description: "Vintage-finish matte liquid lipstick, highly pigmented and long-wearing.",
+    price: 1200,
+    compareAtPrice: null,
+    images: [
+      "https://oss-cf.cjdropshipping.com/product/2026/08/17/06/295dbbb6-7926-4fe9-8af1-f4a473c3cd0c_trans.jpeg",
+      "https://oss-cf.cjdropshipping.com/product/2026/08/17/06/037724ad-0f98-45fb-a349-f8cd979b5944_trans.jpeg",
+    ],
+    category: Category.BEAUTY,
+    subcategory: Subcategory.MAKEUP,
+    variants: Prisma.JsonNull,
+    stock: 80,
+    popularity: 78,
+    supplierName: "CJdropshipping",
+    supplierExternalId: "CJYD3068284",
+    cjVid: "2608170630391602800",
+  },
+  {
+    name: "Soothing Daily Face Cream",
+    slug: "soothing-daily-face-cream",
+    description: "Lightweight, fast-absorbing daily moisturizer that calms and hydrates skin.",
+    price: 1500,
+    compareAtPrice: 1900,
+    images: [
+      "https://cf.cjdropshipping.com/8b32add9-bfd1-496c-b95c-6f1837e476f6.jpg",
+      "https://cf.cjdropshipping.com/8271587c-2eaa-4906-9be5-ad0fa262e1ac.jpg",
+    ],
+    category: Category.BEAUTY,
+    subcategory: Subcategory.SKINCARE,
+    variants: Prisma.JsonNull,
+    stock: 55,
+    popularity: 65,
+    supplierName: "CJdropshipping",
+    supplierExternalId: "CJMB3068300",
+    cjVid: "2089237985670385666",
+  },
+  {
+    name: "Bloom Eau de Parfum",
+    slug: "bloom-eau-de-parfum",
+    description: "Warm vanilla, caramel, and musk eau de parfum — long-lasting, 30ml.",
+    price: 3200,
+    compareAtPrice: 3900,
+    images: [
+      "https://cf.cjdropshipping.com/6404e7a2-a50a-472f-b58f-84323217a2e9.jpg",
+      "https://cf.cjdropshipping.com/cc20bf17-1215-4112-8699-4c3cb498a380.jpg",
+    ],
+    category: Category.BEAUTY,
+    subcategory: Subcategory.FRAGRANCE,
+    variants: Prisma.JsonNull,
+    stock: 35,
+    popularity: 72,
+    supplierName: "CJdropshipping",
+    supplierExternalId: "CJJY3067559",
+    cjVid: "2089200024282767361",
+  },
+  {
+    name: "Round LED Vanity Mirror",
+    slug: "round-led-vanity-mirror",
+    description: "Round cosmetic mirror with built-in LED lamp — even, flattering light for makeup and content.",
+    price: 2600,
+    compareAtPrice: 3400,
+    images: [
+      "https://oss-cf.cjdropshipping.com/product/2026/08/17/08/f38d62a3-2135-41f0-9ba6-235b192a4f5d_trans.jpeg",
+      "https://oss-cf.cjdropshipping.com/product/2026/08/17/08/9e9cec77-47f4-40f0-85c6-981138218a0d_trans.jpeg",
+    ],
+    category: Category.ELECTRONICS,
+    subcategory: Subcategory.ACCESSORIES,
+    variants: Prisma.JsonNull,
+    stock: 65,
+    popularity: 74,
+    supplierName: "CJdropshipping",
+    supplierExternalId: "CJJT3069033",
+    cjVid: "2608170840421617302",
   },
 ];
 
@@ -62,6 +113,23 @@ async function main() {
       create: product,
     });
   }
+
+  // Drop the old stock-photo placeholder products entirely — real CJ-sourced
+  // equivalents (audio/wearables/projectors) already exist in the catalog.
+  await prisma.product.deleteMany({
+    where: {
+      slug: {
+        in: [
+          "aurora-wireless-anc-headphones",
+          "pulse-smartwatch-series-3",
+          "beam-portable-projector-mini",
+          "silk-argan-hair-growth-oil",
+          "selfie-ring-light-with-phone-clip",
+        ],
+      },
+    },
+  });
+
   console.log(`Seeded ${products.length} products.`);
 }
 

@@ -18,7 +18,7 @@
   --card-foreground: 225 8% 20%;
   --muted: 225 20% 95%;
   --muted-foreground: 225 8% 45%;
-  --border: 225 15% 90%;
+  --border: 225 15% 80%;
   --primary: 260 17% 7%;
   --primary-foreground: 0 0% 100%;
   --secondary: 70 88% 73%;
@@ -40,6 +40,10 @@
   --subcat-wearables-bg: 0 78% 95%;
   --subcat-projectors-bg: 111 45% 89%;
   --subcat-accessories-bg: 272 62% 96%;
+  --subcat-skincare-bg: 150 45% 93%;
+  --subcat-makeup-bg: 330 75% 95%;
+  --subcat-haircare-bg: 30 60% 93%;
+  --subcat-fragrance-bg: 280 50% 95%;
 }
 
 @media (prefers-reduced-motion: reduce) {
