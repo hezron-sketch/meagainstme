@@ -2,18 +2,15 @@ import { prisma } from "@/lib/prisma";
 import { formatPrice } from "@/lib/format";
 import { OrderStatusSelect } from "@/components/admin/order-status-select";
 import { MarkOrderPaidButton } from "@/components/admin/mark-order-paid-button";
+import { RetryFulfillmentButton } from "@/components/admin/retry-fulfillment-button";
 import { Badge } from "@/components/ui/badge";
+import type { OrderLineItem } from "@/lib/order-types";
 
 const PAYMENT_METHOD_LABEL: Record<string, string> = {
   MPESA: "M-Pesa",
   COD: "Cash on delivery",
   CARD: "Card",
 };
-
-interface OrderLineItem {
-  name: string;
-  quantity: number;
-}
 
 export default async function AdminOrdersPage() {
   const orders = await prisma.order.findMany({ orderBy: { createdAt: "desc" } });
@@ -34,6 +31,7 @@ export default async function AdminOrdersPage() {
                 <th className="px-4 py-3 font-medium">Items</th>
                 <th className="px-4 py-3 font-medium">Total</th>
                 <th className="px-4 py-3 font-medium">Payment</th>
+                <th className="px-4 py-3 font-medium">Fulfillment</th>
                 <th className="px-4 py-3 font-medium">Status</th>
               </tr>
             </thead>
@@ -78,6 +76,26 @@ export default async function AdminOrdersPage() {
                         <div className="mt-1">
                           <MarkOrderPaidButton orderId={order.id} />
                         </div>
+                      )}
+                    </td>
+                    <td className="px-4 py-3">
+                      {order.cjOrderId ? (
+                        <>
+                          <Badge variant="success">Submitted</Badge>
+                          <p className="mt-1 font-mono text-xs text-muted-foreground">{order.cjOrderId}</p>
+                        </>
+                      ) : order.fulfillmentError ? (
+                        <>
+                          <Badge variant="destructive">Failed</Badge>
+                          <p className="mt-1 max-w-[16rem] text-xs text-muted-foreground">{order.fulfillmentError}</p>
+                          <div className="mt-1">
+                            <RetryFulfillmentButton orderId={order.id} />
+                          </div>
+                        </>
+                      ) : lineItems.some((item) => item.cjVid) ? (
+                        <Badge variant="muted">Pending payment</Badge>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">Not CJ-sourced</span>
                       )}
                     </td>
                     <td className="px-4 py-3">

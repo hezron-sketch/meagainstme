@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Sans, Space_Grotesk } from "next/font/google";
+import { Inter, Fraunces } from "next/font/google";
 
 import { CartProvider } from "@/components/cart-provider";
 import { CartDrawer } from "@/components/cart-drawer";
@@ -9,14 +9,17 @@ import { WhatsAppButton } from "@/components/whatsapp-button";
 
 import "./globals.css";
 
-const body = DM_Sans({
+// Free stand-ins for Back Market's licensed webfonts (BMDupletTXT, IvarSoft) — Inter is the
+// closest free match to their Helvetica-derived UI sans, Fraunces to their soft serif display.
+const body = Inter({
   subsets: ["latin"],
   variable: "--font-body",
   display: "swap",
 });
 
-const heading = Space_Grotesk({
+const heading = Fraunces({
   subsets: ["latin"],
+  weight: ["500", "600", "700"],
   variable: "--font-heading",
   display: "swap",
 });

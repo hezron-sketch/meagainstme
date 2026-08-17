@@ -56,6 +56,7 @@ model Product {
   popularity         Int      @default(0)
   supplierName       String
   supplierExternalId String
+  cjVid              String? // CJdropshipping variant id — set once this product is re-sourced on CJ; required to auto-submit orders for fulfillment
   createdAt          DateTime @default(now())
 
   @@index([category])
@@ -123,12 +124,15 @@ model Order {
   customerPhone          String // 2547XXXXXXXX — required for the M-Pesa STK push
   shippingAddress        Json
   lineItems              Json
-  total                  Int // whole KES — final amount charged, VAT-inclusive
+  total                  Int // whole KES — final amount charged, VAT + delivery inclusive
   vatAmount              Int           @default(0) // whole KES — the portion of total that is VAT
+  deliveryFee            Int           @default(0) // whole KES — the portion of total that is delivery
   status                 OrderStatus   @default(PENDING)
   paymentMethod          PaymentMethod @default(MPESA)
   paymentStatus          PaymentStatus @default(PENDING)
   mpesaCheckoutRequestId String? // set when the STK push is initiated, used to match the callback
   mpesaReceiptNumber     String? // set once Safaricom confirms payment
+  cjOrderId              String? // set once the order is auto-submitted to CJdropshipping (unpaid draft — see lib/fulfillment.ts)
+  fulfillmentError       String? // set if auto-submission to CJ was attempted and failed; cleared on retry success
   createdAt              DateTime      @default(now())
 }

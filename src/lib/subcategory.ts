@@ -1,7 +1,9 @@
 import type { Subcategory } from "@prisma/client";
 
+// LAPTOPS is intentionally excluded — CJdropshipping (our fulfillment supplier) doesn't stock
+// laptops, so the catalog no longer carries them. The enum value stays valid in the DB/Prisma
+// schema for old data; classifySubcategory below still tags it if a laptop ever gets imported.
 export const SUBCATEGORIES: { value: Subcategory; label: string }[] = [
-  { value: "LAPTOPS", label: "Laptops" },
   { value: "AUDIO", label: "Audio" },
   { value: "WEARABLES", label: "Wearables" },
   { value: "PROJECTORS", label: "Projectors" },
@@ -9,14 +11,16 @@ export const SUBCATEGORIES: { value: Subcategory; label: string }[] = [
   { value: "OTHER", label: "Other" },
 ];
 
-/** One accent hue per subcategory — `bg` tints the card's image mat, `accent` colors the dot/label. Kept pastel so it reads as a hint, not a color block. */
-export const SUBCATEGORY_COLORS: Record<Subcategory, { bg: string; accent: string }> = {
-  LAPTOPS: { bg: "hsl(211 70% 55% / 0.18)", accent: "hsl(211 70% 45%)" },
-  AUDIO: { bg: "hsl(262 60% 60% / 0.18)", accent: "hsl(262 60% 50%)" },
-  WEARABLES: { bg: "hsl(330 65% 60% / 0.18)", accent: "hsl(330 60% 48%)" },
-  PROJECTORS: { bg: "hsl(38 85% 55% / 0.20)", accent: "hsl(32 80% 42%)" },
-  ACCESSORIES: { bg: "hsl(160 55% 45% / 0.18)", accent: "hsl(160 55% 35%)" },
-  OTHER: { bg: "hsl(var(--muted))", accent: "hsl(var(--muted-foreground))" },
+/** Product card image mat per subcategory — pastel tints sourced from backmarket.com's own
+ * product tiles (see globals.css), which rotate colors per listing rather than using one flat
+ * background. Values are CSS vars with light/dark variants, same pattern as --primary. */
+export const SUBCATEGORY_COLORS: Record<Subcategory, string> = {
+  LAPTOPS: "hsl(var(--muted))",
+  AUDIO: "hsl(var(--subcat-audio-bg))",
+  WEARABLES: "hsl(var(--subcat-wearables-bg))",
+  PROJECTORS: "hsl(var(--subcat-projectors-bg))",
+  ACCESSORIES: "hsl(var(--subcat-accessories-bg))",
+  OTHER: "hsl(var(--muted))",
 };
 
 const KEYWORDS: [RegExp, Subcategory][] = [

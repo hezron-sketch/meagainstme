@@ -3,7 +3,8 @@ import type { Prisma, PaymentMethod } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import { readCart, clearCart } from "@/lib/cart";
-import { VAT_RATE } from "@/lib/site-config";
+import { VAT_RATE, DELIVERY_FEE } from "@/lib/site-config";
+import { submitOrderToSupplier } from "@/lib/fulfillment";
 
 interface ShippingAddress {
   line1: string;
@@ -52,6 +53,9 @@ export async function POST(request: Request) {
         price: product.price,
         quantity,
         variant: line.variant ?? null,
+        supplierName: product.supplierName,
+        supplierExternalId: product.supplierExternalId,
+        cjVid: product.cjVid,
       };
     })
     .filter((item): item is NonNullable<typeof item> => item !== null);
@@ -62,7 +66,8 @@ export async function POST(request: Request) {
 
   const subtotal = lineItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const vatAmount = Math.round(subtotal * VAT_RATE);
-  const total = subtotal + vatAmount;
+  const deliveryFee = DELIVERY_FEE;
+  const total = subtotal + vatAmount + deliveryFee;
 
   const order = await prisma.order.create({
     data: {
@@ -73,11 +78,19 @@ export async function POST(request: Request) {
       lineItems: lineItems as unknown as Prisma.InputJsonValue,
       total,
       vatAmount,
+      deliveryFee,
       paymentMethod,
     },
   });
 
   clearCart();
+
+  // COD has no payment callback to hang this off of — sourcing has to start now so the
+  // item is in hand by delivery time. M-Pesa orders submit from the callback route instead,
+  // once payment actually clears.
+  if (paymentMethod === "COD") {
+    await submitOrderToSupplier(order.id);
+  }
 
   return NextResponse.json({ order }, { status: 201 });
 }

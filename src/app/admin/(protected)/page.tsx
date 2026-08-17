@@ -2,12 +2,13 @@ import { prisma } from "@/lib/prisma";
 import { formatPrice } from "@/lib/format";
 
 export default async function AdminDashboardPage() {
-  const [orderCount, pendingCount, productCount, revenue] = await Promise.all([
-    prisma.order.count(),
-    prisma.order.count({ where: { status: "PENDING" } }),
-    prisma.product.count(),
-    prisma.order.aggregate({ _sum: { total: true } }),
-  ]);
+  // Sequential, not Promise.all — DATABASE_URL's pgbouncer pool has connection_limit=1, so
+  // concurrent queries just queue against each other and risk a pool-timeout under any
+  // contention (see src/app/shop/page.tsx for the same fix and why).
+  const orderCount = await prisma.order.count();
+  const pendingCount = await prisma.order.count({ where: { status: "PENDING" } });
+  const productCount = await prisma.product.count();
+  const revenue = await prisma.order.aggregate({ _sum: { total: true } });
 
   const stats = [
     { label: "Orders", value: String(orderCount) },

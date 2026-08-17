@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
+import { submitOrderToSupplier } from "@/lib/fulfillment";
 
 interface CallbackItem {
   Name: string;
@@ -29,6 +30,7 @@ export async function POST(request: Request) {
       where: { id: order.id },
       data: { paymentStatus: "PAID", mpesaReceiptNumber: receipt ? String(receipt) : null },
     });
+    await submitOrderToSupplier(order.id);
   } else {
     await prisma.order.update({ where: { id: order.id }, data: { paymentStatus: "FAILED" } });
   }

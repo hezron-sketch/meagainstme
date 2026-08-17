@@ -50,11 +50,15 @@ export default async function CheckoutSuccessPage({
           <div className="space-y-1.5 text-sm">
             <div className="flex justify-between text-muted-foreground">
               <span>Subtotal</span>
-              <span>{formatPrice(order.total - order.vatAmount)}</span>
+              <span>{formatPrice(order.total - order.vatAmount - order.deliveryFee)}</span>
             </div>
             <div className="flex justify-between text-muted-foreground">
               <span>VAT (16%)</span>
               <span>{formatPrice(order.vatAmount)}</span>
+            </div>
+            <div className="flex justify-between text-muted-foreground">
+              <span>Delivery</span>
+              <span>{formatPrice(order.deliveryFee)}</span>
             </div>
             <div className="flex justify-between font-semibold text-foreground">
               <span>Total</span>

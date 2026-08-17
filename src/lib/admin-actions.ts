@@ -9,6 +9,7 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { parseCsvRecords } from "@/lib/csv";
 import { classifySubcategory, SUBCATEGORIES } from "@/lib/subcategory";
 import { setShopComingSoon } from "@/lib/settings";
+import { submitOrderToSupplier } from "@/lib/fulfillment";
 
 export async function toggleShopComingSoon(formData: FormData) {
   requireAdmin();
@@ -29,6 +30,14 @@ export async function updateOrderStatus(orderId: string, status: OrderStatus) {
 export async function markOrderPaid(orderId: string) {
   requireAdmin();
   await prisma.order.update({ where: { id: orderId }, data: { paymentStatus: "PAID" } });
+  revalidatePath("/admin/orders");
+}
+
+// Re-attempts auto-submission to CJdropshipping after a failure (e.g. a product's cjVid
+// was missing and has since been filled in, or CJ was briefly unreachable).
+export async function retryFulfillment(orderId: string) {
+  requireAdmin();
+  await submitOrderToSupplier(orderId);
   revalidatePath("/admin/orders");
 }
 
@@ -65,6 +74,7 @@ function productDataFromForm(formData: FormData) {
     popularity: Number(formData.get("popularity") ?? 0),
     supplierName: String(formData.get("supplierName")),
     supplierExternalId: String(formData.get("supplierExternalId")),
+    cjVid: String(formData.get("cjVid") ?? "").trim() || null,
   };
 }
 
@@ -143,6 +153,7 @@ function productDataFromCsvRecord(record: Record<string, string>) {
       popularity: record.popularity ? Math.round(Number(record.popularity)) || 0 : 0,
       supplierName: record.supplierName || "Unknown",
       supplierExternalId: record.supplierExternalId || slug,
+      cjVid: record.cjVid?.trim() || null,
     },
   };
 }

@@ -13,7 +13,7 @@ import { Separator } from "@/components/ui/separator";
 import { EmptyState } from "@/components/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatPrice } from "@/lib/format";
-import { DELIVERY_ESTIMATE, VAT_RATE } from "@/lib/site-config";
+import { DELIVERY_ESTIMATE, DELIVERY_FEE, VAT_RATE } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
 type Stage = "form" | "paying" | "failed";
@@ -23,7 +23,7 @@ export default function CheckoutPage() {
   const router = useRouter();
   const { items, subtotal, isLoading, refresh } = useCart();
   const vatAmount = Math.round(subtotal * VAT_RATE);
-  const total = subtotal + vatAmount;
+  const total = subtotal + vatAmount + DELIVERY_FEE;
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [stage, setStage] = React.useState<Stage>("form");
@@ -309,6 +309,10 @@ export default function CheckoutPage() {
               <div className="flex justify-between text-muted-foreground">
                 <span>VAT (16%)</span>
                 <span>{formatPrice(vatAmount)}</span>
+              </div>
+              <div className="flex justify-between text-muted-foreground">
+                <span>Delivery</span>
+                <span>{formatPrice(DELIVERY_FEE)}</span>
               </div>
               <div className="flex justify-between font-semibold text-foreground">
                 <span>Total</span>

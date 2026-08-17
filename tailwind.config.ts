@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
-  darkMode: "media",
+  // No dark mode — matching backmarket.com, which is light-only (see globals.css).
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {

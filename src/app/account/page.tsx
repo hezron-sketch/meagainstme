@@ -48,13 +48,14 @@ export default async function AccountPage() {
     );
   }
 
-  const [user, orders] = await Promise.all([
-    prisma.user.findUniqueOrThrow({ where: { email: session.user.email! } }),
-    prisma.order.findMany({
-      where: { customerEmail: session.user.email! },
-      orderBy: { createdAt: "desc" },
-    }),
-  ]);
+  // Sequential, not Promise.all — DATABASE_URL's pgbouncer pool has connection_limit=1, so
+  // concurrent queries just queue against each other and risk a pool-timeout under any
+  // contention (see src/app/shop/page.tsx for the same fix and why).
+  const user = await prisma.user.findUniqueOrThrow({ where: { email: session.user.email! } });
+  const orders = await prisma.order.findMany({
+    where: { customerEmail: session.user.email! },
+    orderBy: { createdAt: "desc" },
+  });
 
   const totalSpent = orders.reduce((sum, order) => sum + order.total, 0);
 

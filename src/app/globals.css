@@ -3,46 +3,43 @@
 @tailwind utilities;
 
 /*
- * Palette source (exact hexes from the brand board):
- *   #044B39 dark teal   #1EA97B mid teal   #C8EFC1 pale mint
- *   #264B04 dark olive  #72C613 lime       #CBF39D pale lime
- *   #053438 dark blue   #2180E6 blue       #BDF0EC pale cyan
- * --primary = #1EA97B, --secondary (blue accent, e.g. Electronics) = #2180E6.
+ * Palette source: backmarket.com's computed styles (near-black UI/text, off-white page bg,
+ * chartreuse-lime accent, fully-rounded pill buttons). Back Market has no dark mode, so neither
+ * do we here — these values apply unconditionally rather than behind a
+ * prefers-color-scheme:dark check, to render exactly like the reference regardless of the
+ * visitor's system setting.
+ *   #110F15 near-black (primary/buttons)   #F8F9FC off-white (background)
+ *   #2F3137 body text                      #E3F77E lime (accent/highlight)
  */
 :root {
-  --background: 150 25% 97.5%;
-  --foreground: 165 35% 9%;
-  --card: 150 25% 99%;
-  --card-foreground: 165 35% 9%;
-  --muted: 150 20% 95%;
-  --muted-foreground: 160 10% 45%;
-  --border: 150 20% 89%;
-  --primary: 160 70% 39%;
+  --background: 225 40% 98%;
+  --foreground: 225 8% 20%;
+  --card: 0 0% 100%;
+  --card-foreground: 225 8% 20%;
+  --muted: 225 20% 95%;
+  --muted-foreground: 225 8% 45%;
+  --border: 225 15% 90%;
+  --primary: 260 17% 7%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 211 80% 52%;
-  --secondary-foreground: 0 0% 100%;
+  --secondary: 70 88% 73%;
+  --secondary-foreground: 260 17% 7%;
   --destructive: 0 72.2% 50.6%;
   --destructive-foreground: 0 0% 100%;
-  --ring: 160 70% 39%;
-}
+  --ring: 260 17% 7%;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: 185 40% 8%;
-    --foreground: 150 20% 96%;
-    --card: 185 35% 11%;
-    --card-foreground: 150 20% 96%;
-    --muted: 180 20% 16%;
-    --muted-foreground: 160 10% 65%;
-    --border: 180 20% 20%;
-    --primary: 160 60% 55%;
-    --primary-foreground: 185 40% 8%;
-    --secondary: 211 85% 65%;
-    --secondary-foreground: 185 40% 8%;
-    --destructive: 0 72% 60%;
-    --destructive-foreground: 0 0% 100%;
-    --ring: 160 60% 55%;
-  }
+  /* "Deal" badge/price accent — backmarket.com's flash-deal green, distinct from the primary
+     lime. Used only when a product is actually on sale (badge + price color), not by default. */
+  --deal-bg: 145 83% 77%;
+  --deal-foreground: 156 100% 21%;
+
+  /* Product card image mats — sourced from backmarket.com's own product tiles, which rotate
+     through soft pastels per listing rather than one flat color (e.g. their pale-blue phone
+     cases tile, pale-green home tile, lavender accessory tile). One hue per subcategory here
+     so it also doubles as a scanning aid. */
+  --subcat-audio-bg: 221 85% 92%;
+  --subcat-wearables-bg: 0 78% 95%;
+  --subcat-projectors-bg: 111 45% 89%;
+  --subcat-accessories-bg: 272 62% 96%;
 }
 
 @media (prefers-reduced-motion: reduce) {

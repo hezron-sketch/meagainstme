@@ -52,29 +52,35 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   // list gets messy fast — group by subcategory instead, capped with a "View more".
   const grouped = !subcategory && !search;
 
+  // Sequential, not Promise.all — the DB connects through a pgbouncer transaction-mode pooler
+  // (see DATABASE_URL's connection_limit=1), which only hands out one connection at a time per
+  // Prisma client. Firing these concurrently just means 3 of the 4 queries sit queued waiting
+  // for the 4th to finish anyway, and under any pool contention that queueing was enough to
+  // blow past the timeout and fail the whole page. Sequential is no slower in practice and
+  // doesn't self-inflict connection-pool pressure against an already-constrained free-tier pool.
   const visibleSections = grouped
-    ? (
-        await Promise.all(
-          SUBCATEGORIES.map(async ({ value, label }) => {
-            const items = await prisma.product.findMany({
-              where: { ...where, subcategory: value },
-              orderBy,
-              take: PER_CATEGORY_LIMIT + 1,
-            });
-            const params = new URLSearchParams();
-            if (category) params.set("category", category);
-            if (sort !== "newest") params.set("sort", sort);
-            params.set("subcategory", value);
-            return {
-              value,
-              label,
-              products: items.slice(0, PER_CATEGORY_LIMIT),
-              hasMore: items.length > PER_CATEGORY_LIMIT,
-              viewMoreHref: `/shop?${params.toString()}`,
-            };
-          }),
-        )
-      ).filter((s) => s.products.length > 0)
+    ? await (async () => {
+        const sections = [];
+        for (const { value, label } of SUBCATEGORIES) {
+          const items = await prisma.product.findMany({
+            where: { ...where, subcategory: value },
+            orderBy,
+            take: PER_CATEGORY_LIMIT + 1,
+          });
+          const params = new URLSearchParams();
+          if (category) params.set("category", category);
+          if (sort !== "newest") params.set("sort", sort);
+          params.set("subcategory", value);
+          sections.push({
+            value,
+            label,
+            products: items.slice(0, PER_CATEGORY_LIMIT),
+            hasMore: items.length > PER_CATEGORY_LIMIT,
+            viewMoreHref: `/shop?${params.toString()}`,
+          });
+        }
+        return sections.filter((s) => s.products.length > 0);
+      })()
     : null;
 
   const products = grouped ? [] : await prisma.product.findMany({ where, orderBy });
@@ -82,7 +88,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   return (
     <div className="min-h-dvh">
       <div className="mx-auto max-w-6xl px-4 pb-6 pt-10 sm:px-6">
-        <h1 className="font-heading text-3xl font-bold">Shop</h1>
+        <h1 className="font-heading text-4xl font-semibold">Shop</h1>
         <p className="mt-1 text-muted-foreground">Electronics, shipped fast.</p>
       </div>
 
@@ -103,7 +109,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
               {visibleSections.map((section) => (
                 <section key={section.value}>
                   <div className="mb-4 flex items-baseline justify-between gap-4">
-                    <h2 className="font-heading text-xl font-semibold">{section.label}</h2>
+                    <h2 className="text-xl font-semibold">{section.label}</h2>
                     {section.hasMore && (
                       <Link href={section.viewMoreHref}>
                         <Button variant="ghost" size="sm">

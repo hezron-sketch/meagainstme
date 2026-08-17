@@ -107,6 +107,12 @@ export function ProductForm({ action, product }: ProductFormProps) {
         />
       </div>
 
+      <Input
+        name="cjVid"
+        label="CJdropshipping variant ID (optional) — set this to auto-submit orders for fulfillment"
+        defaultValue={product?.cjVid ?? undefined}
+      />
+
       <Button type="submit" size="lg">
         {product ? "Save changes" : "Create product"}
       </Button>
